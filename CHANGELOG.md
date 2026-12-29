@@ -6,6 +6,11 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `score`, `extract`, `check`, and `resume-scoring-mcp` print their version with
+  `-version` or `--version` without loading configuration or requiring an API key.
+
 ## [0.0.5] - 2026-10-12
 
 ### Added

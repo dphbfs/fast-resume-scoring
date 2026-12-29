@@ -33,6 +33,10 @@ func main() {
 }
 
 func run(args []string, stderr io.Writer) int {
+	if cli.PrintVersion(args, version, os.Stdout) {
+		return cli.ExitOK
+	}
+
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
@@ -42,6 +46,7 @@ func run(args []string, stderr io.Writer) int {
 	addr := fs.String("addr", "127.0.0.1:8080", "with -transport http: listen address; the endpoint is /mcp")
 	fs.Usage = func() {
 		fmt.Fprintln(stderr, "usage: resume-scoring-mcp [-transport stdio|http] [-addr host:port]")
+		fmt.Fprintln(stderr, "       resume-scoring-mcp -version")
 		fmt.Fprintln(stderr, "Serves the score, extract, and check tools over MCP. Tool inputs go to the Jev provider at")
 		fmt.Fprintln(stderr, "TYPESAFE_BASE_URL. Over HTTP, MCP_HTTP_TOKEN sets a bearer token; it is required when -addr")
 		fmt.Fprintln(stderr, "is not a loopback address.")

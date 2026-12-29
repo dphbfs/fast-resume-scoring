@@ -6,6 +6,14 @@ import (
 	"testing"
 )
 
+func TestVersionWithoutConfig(t *testing.T) {
+	t.Setenv("TYPESAFE_API_KEY", "")
+	t.Setenv("JEV_REPLAY", "")
+	if code := run([]string{"-version"}, &discard{}); code != 0 {
+		t.Fatalf("-version exited with %d", code)
+	}
+}
+
 func TestLoopback(t *testing.T) {
 	for addr, want := range map[string]bool{
 		"127.0.0.1:8080": true,
