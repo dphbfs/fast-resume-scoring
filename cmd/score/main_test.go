@@ -7,6 +7,14 @@ import (
 	"testing"
 )
 
+func TestVersionWithoutConfig(t *testing.T) {
+	t.Setenv("TYPESAFE_API_KEY", "")
+	t.Setenv("JEV_REPLAY", "")
+	if code := run([]string{"-version"}); code != 0 {
+		t.Fatalf("-version exited with %d", code)
+	}
+}
+
 // TestExampleReplays runs the command on examples/ against the committed
 // Jev recording and expects the committed output. It fails when a prompt,
 // the tuning file, or the pipeline changes what is sent to Jev: re-record

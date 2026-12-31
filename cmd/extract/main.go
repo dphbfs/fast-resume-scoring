@@ -13,11 +13,18 @@ import (
 	"github.com/dphbfs/fast-resume-scoring/internal/platform/config"
 )
 
+// version is set by the release build.
+var version = "dev"
+
 func main() {
 	os.Exit(run(os.Args[1:]))
 }
 
 func run(args []string) int {
+	if cli.PrintVersion(args, version, os.Stdout) {
+		return cli.ExitOK
+	}
+
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 

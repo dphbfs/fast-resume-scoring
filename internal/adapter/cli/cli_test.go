@@ -95,6 +95,27 @@ func TestRunUsageErrors(t *testing.T) {
 	}
 }
 
+func TestPrintVersion(t *testing.T) {
+	t.Parallel()
+	for _, tt := range []struct {
+		args []string
+		want string
+	}{
+		{[]string{"-version"}, "1.2.3\n"},
+		{[]string{"--version"}, "1.2.3\n"},
+		{[]string{"-o", "-version"}, ""},
+		{[]string{"--", "-version"}, ""},
+		{[]string{"job.txt", "-version"}, ""},
+		{nil, ""},
+	} {
+		var out bytes.Buffer
+		ok := PrintVersion(tt.args, "1.2.3", &out)
+		if ok != (tt.want != "") || out.String() != tt.want {
+			t.Errorf("PrintVersion(%q) = %t, %q, want output %q", tt.args, ok, out.String(), tt.want)
+		}
+	}
+}
+
 func TestWantsHelp(t *testing.T) {
 	t.Parallel()
 	for _, tt := range []struct {

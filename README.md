@@ -85,6 +85,10 @@ export TYPESAFE_API_KEY=...                       # TypeSafe key
 
 ### Command line
 
+Run `score -version`, `extract -version`, `check -version`, or
+`resume-scoring-mcp -version` to see the release version without an API key.
+Binaries built with `make build` report `dev`.
+
 ```sh
 # Match Score, 0 to 100
 score -jd job.txt -resume resume.md
