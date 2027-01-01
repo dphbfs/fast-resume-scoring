@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/dphbfs/fast-resume-scoring/internal/domain"
@@ -53,6 +54,47 @@ func TestRunWritesResult(t *testing.T) {
 	}
 	if len(res.Requirements) != 1 || res.Requirements[0].Value != "Go" {
 		t.Errorf("result = %+v", res)
+	}
+}
+
+func TestExtractStdin(t *testing.T) {
+	const job = "\n# Senior Go Engineer\n\nYou know Go.\n"
+	for _, tt := range []struct {
+		name    string
+		text    string
+		wantErr string
+	}{
+		{"posting", job, ""},
+		{"at limit", strings.Repeat("a", MaxInputBytes), ""},
+		{"too large", strings.Repeat("a", MaxInputBytes+1), "48 KiB input limit"},
+		{"blank", "  \n", "empty"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			in, err := os.Open(writeFile(t, "stdin", tt.text))
+			if err != nil {
+				t.Fatal(err)
+			}
+			previous := os.Stdin
+			os.Stdin = in
+			t.Cleanup(func() {
+				os.Stdin = previous
+				_ = in.Close()
+			})
+
+			fx := &fakeExtractor{}
+			app := New(fx, metrics.NewRecorder(), slog.New(slog.DiscardHandler), testRun)
+			var stdout, stderr bytes.Buffer
+			code := app.Run(t.Context(), []string{"-q", "-"}, &stdout, &stderr)
+			if tt.wantErr != "" {
+				if code != ExitUsage || !strings.Contains(stderr.String(), tt.wantErr) || fx.got.Text != "" {
+					t.Fatalf("exit %d, stderr %q, want usage error containing %q before extraction", code, stderr.String(), tt.wantErr)
+				}
+				return
+			}
+			if code != ExitOK || fx.got != ParseJobDescription(tt.text) {
+				t.Fatalf("exit %d, stderr %q, want the same Job Description as file input", code, stderr.String())
+			}
+		})
 	}
 }
 
