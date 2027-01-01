@@ -6,6 +6,10 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `extract -` and `score -jd -` read a job description from standard input.
+
 ## [0.0.5] - 2026-10-12
 
 ### Added

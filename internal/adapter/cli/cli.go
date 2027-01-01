@@ -61,6 +61,7 @@ func (a *App) Run(ctx context.Context, args []string, stdout, stderr io.Writer) 
 		fmt.Fprintln(stderr, "usage: extract [-o result.json] [-debug trace.json] [-q] <job-description.txt|.md>")
 		fmt.Fprintln(stderr, "Sends the job description text to the Jev provider at TYPESAFE_BASE_URL and, when configured,")
 		fmt.Fprintln(stderr, "to the generative provider at OPENAI_BASE_URL for the Job Summary.")
+		fmt.Fprintln(stderr, "Use - to read the job description from stdin.")
 		fs.PrintDefaults()
 	}
 	if err := fs.Parse(args); err != nil {
@@ -126,15 +127,20 @@ func printSummary(recorder *metrics.Recorder, log *slog.Logger, w io.Writer) {
 	}
 }
 
-// ReadJobDescription loads a .txt or .md file; the first non-empty line is
-// the job title.
+// ReadJobDescription loads a .txt or .md file, or reads stdin for "-".
+// The first non-empty line is the job title.
 func ReadJobDescription(path string) (domain.JobDescription, error) {
-	switch strings.ToLower(filepath.Ext(path)) {
-	case ".txt", ".md":
+	var raw []byte
+	var err error
+	ext := strings.ToLower(filepath.Ext(path))
+	switch {
+	case path == "-":
+		raw, err = readBounded(os.Stdin, path, MaxInputBytes)
+	case ext == ".txt" || ext == ".md":
+		raw, err = readInput(path)
 	default:
 		return domain.JobDescription{}, fmt.Errorf("%s: expected a .txt or .md file", path)
 	}
-	raw, err := readInput(path)
 	if err != nil {
 		return domain.JobDescription{}, err
 	}
@@ -170,7 +176,11 @@ func readLimited(path string, limit int) ([]byte, error) {
 		return nil, err
 	}
 	defer func() { _ = f.Close() }() // read-only
-	raw, err := io.ReadAll(io.LimitReader(f, int64(limit)+1))
+	return readBounded(f, path, limit)
+}
+
+func readBounded(r io.Reader, path string, limit int) ([]byte, error) {
+	raw, err := io.ReadAll(io.LimitReader(r, int64(limit)+1))
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", path, err)
 	}

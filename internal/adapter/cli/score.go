@@ -34,7 +34,7 @@ func NewScoreApp(judge port.HolisticJudge, recorder *metrics.Recorder, log *slog
 func (a *ScoreApp) Run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("score", flag.ContinueOnError)
 	fs.SetOutput(stderr)
-	jdPath := fs.String("jd", "", "plain-text Job Description (.txt or .md)")
+	jdPath := fs.String("jd", "", "plain-text Job Description (.txt, .md or - for stdin)")
 	resumePath := fs.String("resume", "", "Resume (.md, .txt, or .pdf)")
 	out := fs.String("o", "", "write the score JSON to this file instead of stdout")
 	quiet := fs.Bool("q", false, "don't print the run summary to stderr")

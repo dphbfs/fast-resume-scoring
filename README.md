@@ -94,6 +94,11 @@ extract -o requirements.json job.txt
 check -requirements requirements.json -resume resume.md -o coverage.json
 ```
 
+Use `-` to read the job description from standard input. For example,
+`pbpaste | extract -` reads the clipboard on macOS, and
+`score -jd - -resume resume.md < job.txt` reads a redirected posting.
+The same 48 KiB limit and title rules apply as for files.
+
 `check` writes Coverage per requirement, the gaps among required items,
 and a Fit Score, with the resume lines it relied on:
 
