@@ -6,6 +6,10 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Bash and Zsh completion for `score`, `extract`, and `check` in release archives.
+
 ## [0.0.5] - 2026-10-12
 
 ### Added
