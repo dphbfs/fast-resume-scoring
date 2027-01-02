@@ -41,6 +41,7 @@ archives:
       - README.md
       - CHANGELOG.md
       - .env.example
+      - completions/*
       - src: tuning/tuning.yaml
         dst: tuning.yaml
         info:

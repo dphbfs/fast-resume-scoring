@@ -73,6 +73,22 @@ Other ways to install:
   go install github.com/dphbfs/fast-resume-scoring/cmd/{score,extract,check,resume-scoring-mcp}@latest
   ```
 
+### Shell completion
+
+From an unpacked release archive or a clone, source the script for your
+shell to complete flags and file paths for `score`, `extract`, and `check`.
+
+```sh
+# Bash
+source completions/fast-resume-scoring.bash
+
+# Zsh (after compinit)
+source completions/fast-resume-scoring.zsh
+```
+
+For future sessions, put the matching `source` line with an absolute path
+in `~/.bashrc` or `~/.zshrc`. Try typing `score -j` and pressing Tab.
+
 ## Usage
 
 Set the key once:
